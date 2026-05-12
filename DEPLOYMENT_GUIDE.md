@@ -1,72 +1,72 @@
-# Comprehensive Deployment Guide (Free Tools)
+# SpendWise AI Deployment Guide
 
-This guide provides line-by-line instructions to deploy your MERN (PostgreSQL) Hospital Appointment System entirely for free using **Neon.tech** (Database) and **Vercel** (Frontend & Backend).
-
----
-
-## Step 1: Push Your Code to GitHub
-Vercel deploys directly from your GitHub repository.
-1. Go to github.com and create a new empty repository called `hospital-appointment-system`.
-2. In your WSL terminal, run the following commands:
-```bash
-cd ~/mxpertz_assignment
-git init
-git add .
-git commit -m "Initial commit of Hospital System"
-git branch -M main
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/hospital-appointment-system.git
-git push -u origin main
-```
+This guide outlines the steps to deploy the **SpendWise AI** application to production. We will use **MongoDB Atlas** for the database, **Render** (or Railway) for the Node.js backend, and **Vercel** for the Vite React frontend.
 
 ---
 
-## Step 2: Set Up a Free PostgreSQL Database (Neon.tech)
-Since your local WSL Postgres cannot be accessed by the internet, we need a free Cloud Database.
-1. Go to [Neon.tech](https://neon.tech/) and sign up for a free account.
-2. Click **Create Project**. Name it `hospital-system`.
-3. neon will present you with a **Connection String**. It looks like this:
-   `postgresql://neondb_owner:xxxxxx@ep-xxxx.neon.tech/neondb?sslmode=require`
-4. Copy this string. This is your production `DATABASE_URL`.
+## Step 1: Database Setup (MongoDB Atlas)
+
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) and create a free account.
+2. Build a new cluster (the free M0 sandbox is perfect for starting).
+3. Under **Database Access**, create a new database user with a secure password.
+4. Under **Network Access**, add `0.0.0.0/0` to allow connections from anywhere (or whitelist your backend server IP if known).
+5. Go back to your Cluster, click **Connect**, select "Connect your application", and copy the connection string.
+6. Replace `<password>` in the connection string with the password you created in step 3. 
+
+*Your connection string should look like this:*
+`mongodb+srv://<username>:<password>@cluster0.mongodb.net/spendwise?retryWrites=true&w=majority`
 
 ---
 
-## Step 3: Deploy the Backend API (Vercel)
-Vercel will host our Express.js code as Serverless Functions using the `vercel.json` file we created.
+## Step 2: Deploy the Backend (Render)
+
+Render is excellent for hosting long-running Express.js servers.
+
+1. Go to [Render.com](https://render.com/) and sign in with GitHub.
+2. Click **New +** and select **Web Service**.
+3. Connect your GitHub repository containing the SpendWise AI project.
+4. Configure the Web Service:
+   - **Name**: `spendwise-ai-backend`
+   - **Root Directory**: `backend`
+   - **Environment**: `Node`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+5. Scroll down to **Environment Variables** and add:
+   - `PORT`: `5000`
+   - `MONGO_URI`: `(Paste your MongoDB connection string here)`
+   - `OPENAI_API_KEY`: `(Optional: your OpenAI API key for AI summaries)`
+6. Click **Create Web Service**.
+7. Once deployed, Render will give you a backend URL (e.g., `https://spendwise-ai-backend.onrender.com`). **Copy this URL**.
+
+*(Note: You can also deploy to Railway or Heroku following similar steps, ensuring the Root Directory is set to `backend`.)*
+
+---
+
+## Step 3: Deploy the Frontend (Vercel)
+
+Vercel provides seamless deployments for Vite React applications.
+
 1. Go to [Vercel.com](https://vercel.com/) and sign in with GitHub.
 2. Click **Add New... -> Project**.
-3. Import your `hospital-appointment-system` repository.
-4. **IMPORTANT CRITICAL STEP**: In the "Configure Project" screen, under **"Root Directory"**, click _Edit_ and select **`backend`**.
-5. Open the **"Environment Variables"** dropdown:
-   - Add Name: `DATABASE_URL` -> Value: *(Paste your Neon.tech string here)*
-   - Add Name: `JWT_SECRET` -> Value: `my-super-secret-production-key123`
-6. Click **Deploy**.
-7. Once finished, Vercel will give you a domain (e.g. `hospital-backend-xxxxx.vercel.app`). Copy this URL.
-
-### Initialize the Production Database
-Now that the backend is deployed, we must initialize your Neon database tables.
-1. In your WSL terminal, temporarily replace your `.env` URL with the Neon URL:
-```bash
-cd ~/mxpertz_assignment/backend
-# (Open your .env file and paste the Neon.tech DATABASE_URL temporarily)
-```
-2. Run Prisma push to create the tables natively on Neon:
-```bash
-npx prisma db push
-```
+3. Import the exact same GitHub repository.
+4. In the "Configure Project" screen, under **"Root Directory"**, click *Edit* and select **`frontend`**.
+5. The Framework Preset should automatically detect **Vite**.
+6. Open the **"Environment Variables"** dropdown and add:
+   - Name: `VITE_API_URL` 
+   - Value: `https://spendwise-ai-backend.onrender.com/api` *(Make sure to append /api text and use the URL you copied from Step 2!)*
+7. Click **Deploy**.
 
 ---
 
-## Step 4: Deploy the Frontend (Vercel)
-1. Go back to the Vercel Dashboard and click **Add New... -> Project** again.
-2. Import the exact same `hospital-appointment-system` repository.
-3. In the "Configure Project" screen, under **"Root Directory"**, click _Edit_ and this time select **`frontend`**.
-4. The Framework Preset should automatically detect **Vite**.
-5. Open the **"Environment Variables"** dropdown:
-   - Add Name: `VITE_API_URL` -> Value: `https://your-backend-url.vercel.app/api` *(Make sure to append /api text and use the URL you copied from Step 3!)*
-6. Click **Deploy**.
+## Step 4: Verification
 
----
+1. Once Vercel finishes deploying, visit the frontend URL.
+2. You should see the sleek SpendWise AI landing page.
+3. Click "Start Free Audit", add a test tool, and click "Generate Audit".
+4. If the results page loads correctly with the calculated savings, your deployment is successfully communicating with the MongoDB database via your deployed backend!
 
-## 🎉 You're Done!
-Once the Frontend deployment finishes, click the link Vercel gives you. 
-Your Hospital Appointment System is now fully live on the internet with a robust PostgreSQL database, completely for free! You can use this link for your demo/assignment submission.
+## Troubleshooting
+
+- **CORS Errors**: If the frontend fails to communicate with the backend, ensure your frontend URL is allowed in the `backend/server.js` CORS configuration (currently set to `origin: '*'` for ease of deployment).
+- **Environment Variables**: If the app fails to start, verify that the `MONGO_URI` is correctly set in Render and `VITE_API_URL` is correctly set in Vercel. 
+- **OpenAI Summaries Not Working**: If the summary falls back to deterministic text, double-check your `OPENAI_API_KEY` in the Render environment variables.

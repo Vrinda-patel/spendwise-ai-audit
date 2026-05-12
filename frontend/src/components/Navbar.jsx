@@ -1,43 +1,32 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Bot, Sparkles } from 'lucide-react';
+import { Button } from './ui';
 
-const Navbar = () => {
-  const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    navigate('/login');
-  };
-
+export default function Navbar() {
   return (
-    <nav className="bg-white shadow-md relative z-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <div className="flex-shrink-0 flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-tr from-purple-600 to-pink-500 rounded-lg shadow-inner"></div>
-              <span className="font-extrabold text-xl font-sans tracking-tight text-gray-900 bg-clip-text text-transparent bg-gradient-to-r from-purple-700 to-indigo-700">
-                MediSync
-              </span>
-            </div>
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/40 backdrop-blur-xl">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="bg-primary/20 p-2 rounded-lg">
+            <Bot className="h-6 w-6 text-primary" />
           </div>
-          <div className="flex items-center space-x-4">
-            <span className="text-gray-600 font-medium hidden sm:block">
-              Welcome, <span className="text-purple-700 font-semibold">{user.name}</span> <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full ml-1">{user.role}</span>
-            </span>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 text-sm font-medium text-white bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors focus:ring-2 focus:ring-gray-400 focus:outline-none"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
+          <span className="text-xl font-bold tracking-tight text-white">SpendWise AI</span>
+        </Link>
+        <nav className="flex items-center gap-6">
+          <Link to="/audit" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors">
+            Audit Tool
+          </Link>
+          <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors">
+            Pricing
+          </Link>
+          <Link to="/audit">
+            <Button className="gap-2 bg-white text-black hover:bg-gray-200">
+              <Sparkles className="h-4 w-4" />
+              Start Free Audit
+            </Button>
+          </Link>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}

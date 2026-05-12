@@ -1,20 +1,18 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './components/Login';
-import Register from './components/Register';
-import Dashboard from './components/Dashboard';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
+import AuditDashboard from './pages/AuditDashboard';
+import ResultsPage from './pages/ResultsPage';
+import PublicReportPage from './pages/PublicReportPage';
 
 function App() {
-  const isAuthenticated = !!localStorage.getItem('token');
-
   return (
     <Router>
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen selection:bg-primary/30 flex flex-col">
         <Routes>
-          <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/audit" element={<AuditDashboard />} />
+          <Route path="/results/:id" element={<ResultsPage />} />
+          <Route path="/report/:id" element={<PublicReportPage />} />
         </Routes>
       </div>
     </Router>
